@@ -1,0 +1,28 @@
+name: Build Windows Executable
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install dependencies
+      run: |
+        pip install pyinstaller pdfplumber pillow
+    - name: Build
+      run: |
+        pyinstaller --onefile --windowed --name "LectorCFDI" src/lector_cfdi_gui.py
+    - name: Upload
+      uses: actions/upload-artifact@v4
+      with:
+        name: LectorCFDI_Windows
+        path: dist/LectorCFDI.exe
